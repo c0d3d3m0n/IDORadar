@@ -5,14 +5,20 @@ Main FastAPI application entry point.
 """
 
 import logging
+import os
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from src.core.config import get_settings
 from src.core.database import engine, Base
 from src.api.routes import auth, projects, traffic, auth_configs, testing, vulnerabilities
+
+FRONTEND_DIR = Path(__file__).resolve().parent.parent.parent / "frontend"
 
 settings = get_settings()
 
@@ -47,7 +53,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://localhost:5173"],
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -63,9 +69,16 @@ app.include_router(testing.router, prefix="/api")
 app.include_router(vulnerabilities.router, prefix="/api")
 app.include_router(vulnerabilities.report_router, prefix="/api")
 
+# ── Static files & landing page ────────────────────────────────────
+
+if FRONTEND_DIR.is_dir():
+    app.mount("/static", StaticFiles(directory=str(FRONTEND_DIR)), name="static")
+
 
 @app.get("/", tags=["Health"])
 def root():
+    if FRONTEND_DIR.is_dir():
+        return FileResponse(str(FRONTEND_DIR / "index.html"))
     return {
         "name": settings.app_name,
         "version": settings.app_version,

@@ -5,7 +5,7 @@ services:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: idoradar
-      POSTGRES_PASSWORD: password
+      POSTGRES_PASSWORD: idoradar_secret
       POSTGRES_DB: idoradar
     ports:
       - "5432:5432"

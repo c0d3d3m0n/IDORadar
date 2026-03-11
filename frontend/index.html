@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IDORadar — API Authorization Vulnerability Detection</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/custom.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        dark: { 900: '#0a0e17', 800: '#111827', 700: '#1a2332', 600: '#243044' },
+                        neon: { green: '#00ff88', blue: '#00d4ff', purple: '#a855f7', red: '#ff3366', orange: '#ff8800' },
+                    },
+                    fontFamily: {
+                        mono: ['JetBrains Mono', 'monospace'],
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-dark-900 text-gray-100 font-sans antialiased">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 bg-dark-900/80 backdrop-blur-xl border-b border-gray-800/50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-neon-green to-neon-blue flex items-center justify-center">
+                    <svg class="w-5 h-5 text-dark-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                    </svg>
+                </div>
+                <span class="text-xl font-bold font-mono tracking-tight">IDO<span class="text-neon-green">Radar</span></span>
+            </div>
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#features" class="text-sm text-gray-400 hover:text-neon-green transition-colors">Features</a>
+                <a href="#how-it-works" class="text-sm text-gray-400 hover:text-neon-green transition-colors">How It Works</a>
+                <a href="#vuln-types" class="text-sm text-gray-400 hover:text-neon-green transition-colors">Detections</a>
+                <a href="/static/login.html" class="text-sm text-gray-300 hover:text-white transition-colors">Login</a>
+                <a href="/static/register.html" class="btn-primary text-sm px-5 py-2">Get Started</a>
+            </div>
+            <button id="mobile-menu-btn" class="md:hidden text-gray-400 hover:text-white">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+        </div>
+        <!-- Mobile menu -->
+        <div id="mobile-menu" class="hidden md:hidden px-6 pb-4 space-y-3">
+            <a href="#features" class="block text-sm text-gray-400 hover:text-neon-green">Features</a>
+            <a href="#how-it-works" class="block text-sm text-gray-400 hover:text-neon-green">How It Works</a>
+            <a href="/static/login.html" class="block text-sm text-gray-400 hover:text-neon-green">Login</a>
+            <a href="/static/register.html" class="block btn-primary text-sm px-5 py-2 text-center">Get Started</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center pt-20">
+        <!-- Background grid -->
+        <div class="absolute inset-0 grid-bg opacity-20"></div>
+        <!-- Glow effects -->
+        <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-neon-green/5 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-neon-blue/5 rounded-full blur-3xl"></div>
+
+        <div class="relative max-w-7xl mx-auto px-6 py-20">
+            <div class="max-w-4xl">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-neon-green/30 bg-neon-green/5 mb-8">
+                    <span class="w-2 h-2 rounded-full bg-neon-green animate-pulse"></span>
+                    <span class="text-sm font-mono text-neon-green">v1.0 — Open Source Security Tool</span>
+                </div>
+
+                <h1 class="text-5xl md:text-7xl font-extrabold leading-tight mb-6">
+                    Detect <span class="gradient-text">Broken Access Control</span> Before Attackers Do
+                </h1>
+
+                <p class="text-lg md:text-xl text-gray-400 max-w-2xl mb-10 leading-relaxed">
+                    IDORadar automatically discovers IDOR, privilege escalation, and missing access control
+                    vulnerabilities in your REST APIs through intelligent traffic analysis and automated testing.
+                </p>
+
+                <div class="flex flex-col sm:flex-row gap-4 mb-16">
+                    <a href="/static/register.html" class="btn-primary text-base px-8 py-3.5 text-center">
+                        Start Scanning
+                        <svg class="w-5 h-5 inline ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                    </a>
+                    <a href="#how-it-works" class="btn-secondary text-base px-8 py-3.5 text-center">
+                        See How It Works
+                    </a>
+                </div>
+
+                <!-- Stats -->
+                <div class="grid grid-cols-3 gap-8 max-w-lg">
+                    <div>
+                        <div class="text-3xl font-bold font-mono text-neon-green">5</div>
+                        <div class="text-sm text-gray-500 mt-1">Vuln Types</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-bold font-mono text-neon-blue">4</div>
+                        <div class="text-sm text-gray-500 mt-1">Test Engines</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-bold font-mono text-neon-purple">REST</div>
+                        <div class="text-sm text-gray-500 mt-1">API Support</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Terminal preview -->
+            <div class="hidden lg:block absolute right-0 top-1/2 -translate-y-1/2 w-[480px]">
+                <div class="terminal-window">
+                    <div class="terminal-header">
+                        <div class="flex gap-2">
+                            <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                        </div>
+                        <span class="text-xs text-gray-500 font-mono">idoradar — scan</span>
+                    </div>
+                    <div class="terminal-body font-mono text-sm leading-relaxed">
+                        <div class="text-gray-500">$ idoradar scan --project api-v2</div>
+                        <div class="mt-2 text-neon-green">&#9654; Analyzing captured traffic...</div>
+                        <div class="text-gray-400">&nbsp;&nbsp;Found 47 endpoints, 12 with auth</div>
+                        <div class="mt-1 text-neon-blue">&#9654; Running IDOR tests...</div>
+                        <div class="text-gray-400">&nbsp;&nbsp;Testing /api/users/{id} — <span class="text-neon-red">VULNERABLE</span></div>
+                        <div class="text-gray-400">&nbsp;&nbsp;Testing /api/orders/{id} — <span class="text-neon-red">VULNERABLE</span></div>
+                        <div class="text-gray-400">&nbsp;&nbsp;Testing /api/products/{id} — <span class="text-neon-green">SAFE</span></div>
+                        <div class="mt-1 text-neon-purple">&#9654; Privilege escalation tests...</div>
+                        <div class="text-gray-400">&nbsp;&nbsp;Token swap user→admin — <span class="text-neon-red">ESCALATED</span></div>
+                        <div class="mt-2 text-white">&#9644;&#9644;&#9644;&#9644;&#9644;&#9644;&#9644;&#9644;&#9644;&#9644;&#9644;&#9644;&#9644;&#9644;&#9644;</div>
+                        <div class="text-neon-orange">&#9888; 3 Critical, 1 High, 0 Medium</div>
+                        <div class="text-gray-500 mt-1 blink-cursor">$</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="relative py-32">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-bold mb-4">Powerful <span class="gradient-text">Detection Engine</span></h2>
+                <p class="text-gray-400 text-lg max-w-2xl mx-auto">Built for security researchers and pentesters who need automated, intelligent access control testing.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Feature 1 -->
+                <div class="feature-card group">
+                    <div class="w-12 h-12 rounded-xl bg-neon-green/10 flex items-center justify-center mb-4 group-hover:bg-neon-green/20 transition-colors">
+                        <svg class="w-6 h-6 text-neon-green" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2">Traffic Intelligence</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Capture and analyze API traffic automatically. Detects JWT, API keys, sessions, OAuth tokens, and sensitive endpoints.</p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="feature-card group">
+                    <div class="w-12 h-12 rounded-xl bg-neon-blue/10 flex items-center justify-center mb-4 group-hover:bg-neon-blue/20 transition-colors">
+                        <svg class="w-6 h-6 text-neon-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2">Request Manipulation</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Automatically generates token swaps, ID replacements, auth header removal, and combined attack payloads.</p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="feature-card group">
+                    <div class="w-12 h-12 rounded-xl bg-neon-purple/10 flex items-center justify-center mb-4 group-hover:bg-neon-purple/20 transition-colors">
+                        <svg class="w-6 h-6 text-neon-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2">Smart Comparison</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Intelligent response comparison detects data leaks, unauthorized access, and cross-user data exposure with similarity scoring.</p>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="feature-card group">
+                    <div class="w-12 h-12 rounded-xl bg-neon-red/10 flex items-center justify-center mb-4 group-hover:bg-neon-red/20 transition-colors">
+                        <svg class="w-6 h-6 text-neon-red" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2">Vulnerability Scoring</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Each finding includes severity rating, confidence score, proof of concept, and remediation guidance.</p>
+                </div>
+
+                <!-- Feature 5 -->
+                <div class="feature-card group">
+                    <div class="w-12 h-12 rounded-xl bg-neon-orange/10 flex items-center justify-center mb-4 group-hover:bg-neon-orange/20 transition-colors">
+                        <svg class="w-6 h-6 text-neon-orange" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2">Reports & Export</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Generate professional JSON and HTML reports with executive summaries, technical details, and remediation steps.</p>
+                </div>
+
+                <!-- Feature 6 -->
+                <div class="feature-card group">
+                    <div class="w-12 h-12 rounded-xl bg-green-500/10 flex items-center justify-center mb-4 group-hover:bg-green-500/20 transition-colors">
+                        <svg class="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2">REST API First</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Full REST API with OpenAPI docs. Integrate with CI/CD pipelines, Burp Suite, or build your own tooling.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="relative py-32 bg-dark-800/50">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-bold mb-4">How It <span class="gradient-text">Works</span></h2>
+                <p class="text-gray-400 text-lg">Four steps from traffic capture to vulnerability report.</p>
+            </div>
+
+            <div class="grid md:grid-cols-4 gap-8">
+                <div class="text-center group">
+                    <div class="step-number">1</div>
+                    <h3 class="text-lg font-semibold mt-4 mb-2">Capture Traffic</h3>
+                    <p class="text-sm text-gray-400">Feed API requests through the proxy or manually submit them. Auth types are auto-detected.</p>
+                </div>
+                <div class="text-center group">
+                    <div class="step-number">2</div>
+                    <h3 class="text-lg font-semibold mt-4 mb-2">Configure Roles</h3>
+                    <p class="text-sm text-gray-400">Set up authentication configs for different user roles — victim and attacker tokens.</p>
+                </div>
+                <div class="text-center group">
+                    <div class="step-number">3</div>
+                    <h3 class="text-lg font-semibold mt-4 mb-2">Run Scans</h3>
+                    <p class="text-sm text-gray-400">Launch test campaigns. The engine manipulates requests, replays them, and compares responses.</p>
+                </div>
+                <div class="text-center group">
+                    <div class="step-number">4</div>
+                    <h3 class="text-lg font-semibold mt-4 mb-2">Review Findings</h3>
+                    <p class="text-sm text-gray-400">View detailed vulnerabilities with severity ratings, proof of concept data, and fix recommendations.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Vulnerability Types -->
+    <section id="vuln-types" class="relative py-32">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-bold mb-4">What We <span class="gradient-text">Detect</span></h2>
+                <p class="text-gray-400 text-lg">Comprehensive coverage of Broken Access Control — OWASP Top 10 #1.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="vuln-card border-l-neon-red">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="severity-badge bg-red-500/20 text-red-400">CRITICAL</span>
+                        <h3 class="font-semibold">IDOR</h3>
+                    </div>
+                    <p class="text-sm text-gray-400">Insecure Direct Object References — accessing other users' data by manipulating resource IDs in API paths and parameters.</p>
+                </div>
+
+                <div class="vuln-card border-l-neon-red">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="severity-badge bg-red-500/20 text-red-400">CRITICAL</span>
+                        <h3 class="font-semibold">Privilege Escalation</h3>
+                    </div>
+                    <p class="text-sm text-gray-400">Horizontal and vertical privilege escalation via token swapping between different user roles and permission levels.</p>
+                </div>
+
+                <div class="vuln-card border-l-neon-orange">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="severity-badge bg-orange-500/20 text-orange-400">HIGH</span>
+                        <h3 class="font-semibold">Missing Access Control</h3>
+                    </div>
+                    <p class="text-sm text-gray-400">Endpoints accessible without any authentication — removing auth headers still returns protected data.</p>
+                </div>
+
+                <div class="vuln-card border-l-neon-orange">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="severity-badge bg-orange-500/20 text-orange-400">HIGH</span>
+                        <h3 class="font-semibold">Broken Auth</h3>
+                    </div>
+                    <p class="text-sm text-gray-400">Authentication mechanism failures — weak JWT validation, token reuse, missing expiration enforcement.</p>
+                </div>
+
+                <div class="vuln-card border-l-yellow-500">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="severity-badge bg-yellow-500/20 text-yellow-400">MEDIUM</span>
+                        <h3 class="font-semibold">Data Leakage</h3>
+                    </div>
+                    <p class="text-sm text-gray-400">Cross-user data exposure in API responses — sensitive fields like emails, SSNs, or payment info visible to unauthorized users.</p>
+                </div>
+
+                <div class="vuln-card border-l-neon-blue">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="severity-badge bg-blue-500/20 text-blue-400">INFO</span>
+                        <h3 class="font-semibold">Auth Misconfig</h3>
+                    </div>
+                    <p class="text-sm text-gray-400">Inconsistent authentication patterns, overly permissive CORS, missing rate limits on sensitive endpoints.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="relative py-32 bg-dark-800/50">
+        <div class="absolute inset-0">
+            <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-neon-green/5 rounded-full blur-3xl"></div>
+        </div>
+        <div class="relative max-w-3xl mx-auto px-6 text-center">
+            <h2 class="text-4xl md:text-5xl font-bold mb-6">Ready to Find <span class="gradient-text">Access Control Flaws</span>?</h2>
+            <p class="text-lg text-gray-400 mb-10">Create an account, set up a project, and start scanning your APIs in minutes.</p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="/static/register.html" class="btn-primary text-lg px-10 py-4">Create Free Account</a>
+                <a href="/docs" class="btn-secondary text-lg px-10 py-4">API Documentation</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-800/50 py-12">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-6 h-6 rounded bg-gradient-to-br from-neon-green to-neon-blue flex items-center justify-center">
+                        <svg class="w-4 h-4 text-dark-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                    </div>
+                    <span class="font-mono font-bold text-sm">IDO<span class="text-neon-green">Radar</span></span>
+                </div>
+                <div class="flex items-center gap-6 text-sm text-gray-500">
+                    <a href="/docs" class="hover:text-gray-300 transition-colors">API Docs</a>
+                    <a href="https://github.com/c0d3d3m0n/IDORadar" class="hover:text-gray-300 transition-colors">GitHub</a>
+                    <span>&copy; 2026 IDORadar</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-btn').addEventListener('click', function() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+
+        // Smooth scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
+        // Redirect if already logged in
+        if (localStorage.getItem('idoradar_token')) {
+            // Show dashboard link in nav
+        }
+    </script>
+</body>
+</html>

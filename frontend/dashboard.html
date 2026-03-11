@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — IDORadar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/custom.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        dark: { 900: '#0a0e17', 800: '#111827', 700: '#1a2332', 600: '#243044' },
+                        neon: { green: '#00ff88', blue: '#00d4ff', purple: '#a855f7', red: '#ff3366', orange: '#ff8800' },
+                    },
+                    fontFamily: { mono: ['JetBrains Mono', 'monospace'], sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-dark-900 text-gray-100 font-sans antialiased">
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed left-0 top-0 h-full w-64 bg-dark-800 border-r border-gray-800/50 z-40 flex flex-col transition-transform -translate-x-full lg:translate-x-0">
+        <!-- Logo -->
+        <div class="px-6 py-5 border-b border-gray-800/50">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-neon-green to-neon-blue flex items-center justify-center">
+                    <svg class="w-5 h-5 text-dark-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                </div>
+                <span class="text-lg font-bold font-mono">IDO<span class="text-neon-green">Radar</span></span>
+            </div>
+        </div>
+
+        <!-- Nav -->
+        <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+            <a href="#" data-page="overview" class="nav-link active">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                Overview
+            </a>
+            <a href="#" data-page="projects" class="nav-link">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+                Projects
+            </a>
+            <a href="#" data-page="traffic" class="nav-link">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                Traffic
+            </a>
+            <a href="#" data-page="scans" class="nav-link">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                Scans
+            </a>
+            <a href="#" data-page="vulnerabilities" class="nav-link">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                Vulnerabilities
+            </a>
+            <a href="#" data-page="auth-configs" class="nav-link">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+                Auth Configs
+            </a>
+
+            <div class="pt-4 mt-4 border-t border-gray-800/50">
+                <a href="/docs" target="_blank" class="nav-link">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+                    API Docs
+                </a>
+            </div>
+        </nav>
+
+        <!-- User -->
+        <div class="px-4 py-4 border-t border-gray-800/50">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-neon-green/20 flex items-center justify-center text-neon-green text-sm font-mono font-bold" id="user-avatar">?</div>
+                <div class="flex-1 min-w-0">
+                    <div class="text-sm font-medium truncate" id="user-name">Loading...</div>
+                </div>
+                <button id="logout-btn" class="text-gray-500 hover:text-red-400 transition-colors" title="Logout">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main content area -->
+    <div class="lg:pl-64">
+        <!-- Top bar -->
+        <header class="sticky top-0 z-30 bg-dark-900/80 backdrop-blur-xl border-b border-gray-800/50 px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <button id="sidebar-toggle" class="lg:hidden text-gray-400 hover:text-white">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    </button>
+                    <h1 class="text-xl font-semibold" id="page-title">Overview</h1>
+                </div>
+                <div class="flex items-center gap-3">
+                    <!-- Project selector -->
+                    <select id="project-selector" class="bg-dark-700 border border-gray-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-neon-green/50 focus:border-neon-green/50">
+                        <option value="">Select Project</option>
+                    </select>
+                </div>
+            </div>
+        </header>
+
+        <!-- Page content -->
+        <main class="p-6">
+            <!-- Overview Page -->
+            <div id="page-overview" class="page-content">
+                <!-- Stats cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                    <div class="stat-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-400">Projects</p>
+                                <p class="text-3xl font-bold font-mono mt-1" id="stat-projects">0</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-xl bg-neon-blue/10 flex items-center justify-center">
+                                <svg class="w-6 h-6 text-neon-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-400">Captured Requests</p>
+                                <p class="text-3xl font-bold font-mono mt-1" id="stat-traffic">0</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-xl bg-neon-green/10 flex items-center justify-center">
+                                <svg class="w-6 h-6 text-neon-green" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-400">Test Campaigns</p>
+                                <p class="text-3xl font-bold font-mono mt-1" id="stat-campaigns">0</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-xl bg-neon-purple/10 flex items-center justify-center">
+                                <svg class="w-6 h-6 text-neon-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-400">Vulnerabilities</p>
+                                <p class="text-3xl font-bold font-mono mt-1" id="stat-vulns">0</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-xl bg-neon-red/10 flex items-center justify-center">
+                                <svg class="w-6 h-6 text-neon-red" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Severity breakdown -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                    <div class="card">
+                        <h3 class="text-lg font-semibold mb-4">Vulnerability Severity</h3>
+                        <div id="severity-bars" class="space-y-3">
+                            <div class="severity-row"><span class="severity-label text-red-400">Critical</span><div class="severity-bar-bg"><div class="severity-bar bg-red-500" id="bar-critical" style="width:0%"></div></div><span class="severity-count" id="count-critical">0</span></div>
+                            <div class="severity-row"><span class="severity-label text-orange-400">High</span><div class="severity-bar-bg"><div class="severity-bar bg-orange-500" id="bar-high" style="width:0%"></div></div><span class="severity-count" id="count-high">0</span></div>
+                            <div class="severity-row"><span class="severity-label text-yellow-400">Medium</span><div class="severity-bar-bg"><div class="severity-bar bg-yellow-500" id="bar-medium" style="width:0%"></div></div><span class="severity-count" id="count-medium">0</span></div>
+                            <div class="severity-row"><span class="severity-label text-blue-400">Low</span><div class="severity-bar-bg"><div class="severity-bar bg-blue-500" id="bar-low" style="width:0%"></div></div><span class="severity-count" id="count-low">0</span></div>
+                            <div class="severity-row"><span class="severity-label text-gray-400">Info</span><div class="severity-bar-bg"><div class="severity-bar bg-gray-500" id="bar-info" style="width:0%"></div></div><span class="severity-count" id="count-info">0</span></div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3 class="text-lg font-semibold mb-4">Quick Actions</h3>
+                        <div class="space-y-3">
+                            <button onclick="showPage('projects'); document.getElementById('new-project-modal').classList.remove('hidden')" class="quick-action-btn">
+                                <svg class="w-5 h-5 text-neon-green" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                                New Project
+                            </button>
+                            <button onclick="showPage('traffic')" class="quick-action-btn">
+                                <svg class="w-5 h-5 text-neon-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                                Capture Traffic
+                            </button>
+                            <button onclick="showPage('scans')" class="quick-action-btn">
+                                <svg class="w-5 h-5 text-neon-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                Launch Scan
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- No project selected notice -->
+                <div id="no-project-notice" class="hidden card text-center py-12">
+                    <svg class="w-16 h-16 text-gray-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+                    <h3 class="text-lg font-semibold text-gray-400 mb-2">No Project Selected</h3>
+                    <p class="text-gray-500 text-sm mb-4">Select a project from the dropdown above, or create a new one to get started.</p>
+                    <button onclick="showPage('projects'); document.getElementById('new-project-modal').classList.remove('hidden')" class="btn-primary px-6 py-2 text-sm">Create Project</button>
+                </div>
+            </div>
+
+            <!-- Projects Page -->
+            <div id="page-projects" class="page-content hidden">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-lg font-semibold">Your Projects</h2>
+                    <button onclick="document.getElementById('new-project-modal').classList.remove('hidden')" class="btn-primary px-4 py-2 text-sm">
+                        <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                        New Project
+                    </button>
+                </div>
+                <div id="projects-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Populated by JS -->
+                </div>
+                <div id="no-projects" class="hidden card text-center py-12">
+                    <p class="text-gray-400">No projects yet. Create one to start scanning.</p>
+                </div>
+            </div>
+
+            <!-- Traffic Page -->
+            <div id="page-traffic" class="page-content hidden">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-lg font-semibold">Captured Traffic</h2>
+                    <button onclick="document.getElementById('capture-modal').classList.remove('hidden')" class="btn-primary px-4 py-2 text-sm">
+                        <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                        Add Request
+                    </button>
+                </div>
+                <div id="traffic-table-wrap" class="card overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="text-left text-gray-400 border-b border-gray-800">
+                                <th class="pb-3 pr-4 font-medium">Method</th>
+                                <th class="pb-3 pr-4 font-medium">Path</th>
+                                <th class="pb-3 pr-4 font-medium">Status</th>
+                                <th class="pb-3 pr-4 font-medium">Auth</th>
+                                <th class="pb-3 pr-4 font-medium">Sensitive</th>
+                                <th class="pb-3 font-medium">Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="traffic-tbody" class="divide-y divide-gray-800/50"></tbody>
+                    </table>
+                </div>
+                <div id="no-traffic" class="hidden card text-center py-12">
+                    <p class="text-gray-400">No traffic captured. Add requests manually or use the API.</p>
+                </div>
+            </div>
+
+            <!-- Scans Page -->
+            <div id="page-scans" class="page-content hidden">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-lg font-semibold">Test Campaigns</h2>
+                    <button onclick="document.getElementById('scan-modal').classList.remove('hidden')" class="btn-primary px-4 py-2 text-sm">
+                        <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/></svg>
+                        New Campaign
+                    </button>
+                </div>
+                <div id="scans-list" class="space-y-4"></div>
+                <div id="no-scans" class="hidden card text-center py-12">
+                    <p class="text-gray-400">No test campaigns yet. Create one to start testing.</p>
+                </div>
+            </div>
+
+            <!-- Vulnerabilities Page -->
+            <div id="page-vulnerabilities" class="page-content hidden">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-lg font-semibold">Vulnerabilities</h2>
+                </div>
+                <div id="vulns-list" class="space-y-4"></div>
+                <div id="no-vulns" class="hidden card text-center py-12">
+                    <svg class="w-16 h-16 text-neon-green/30 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                    <p class="text-gray-400">No vulnerabilities found yet. Run a scan to detect issues.</p>
+                </div>
+            </div>
+
+            <!-- Auth Configs Page -->
+            <div id="page-auth-configs" class="page-content hidden">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-lg font-semibold">Authentication Configurations</h2>
+                    <button onclick="document.getElementById('auth-config-modal').classList.remove('hidden')" class="btn-primary px-4 py-2 text-sm">
+                        <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                        Add Config
+                    </button>
+                </div>
+                <div id="auth-configs-list" class="space-y-4"></div>
+                <div id="no-auth-configs" class="hidden card text-center py-12">
+                    <p class="text-gray-400">No auth configs. Add attacker/victim tokens for testing.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODALS -->
+
+    <!-- New Project Modal -->
+    <div id="new-project-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-lg font-semibold">New Project</h3>
+                <button onclick="this.closest('.modal-overlay').classList.add('hidden')" class="text-gray-400 hover:text-white">&times;</button>
+            </div>
+            <form id="new-project-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-1">Project Name</label>
+                    <input type="text" id="project-name" required class="auth-input" placeholder="e.g. My API v2">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-1">Base URL</label>
+                    <input type="url" id="project-url" required class="auth-input" placeholder="https://api.example.com">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-1">Description</label>
+                    <textarea id="project-desc" rows="3" class="auth-input" placeholder="Optional description"></textarea>
+                </div>
+                <button type="submit" class="btn-primary w-full py-2.5">Create Project</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Capture Traffic Modal -->
+    <div id="capture-modal" class="modal-overlay hidden">
+        <div class="modal-content max-w-2xl">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-lg font-semibold">Capture Request</h3>
+                <button onclick="this.closest('.modal-overlay').classList.add('hidden')" class="text-gray-400 hover:text-white">&times;</button>
+            </div>
+            <form id="capture-form" class="space-y-4">
+                <div class="grid grid-cols-4 gap-3">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1">Method</label>
+                        <select id="cap-method" class="auth-input">
+                            <option value="GET">GET</option>
+                            <option value="POST">POST</option>
+                            <option value="PUT">PUT</option>
+                            <option value="PATCH">PATCH</option>
+                            <option value="DELETE">DELETE</option>
+                        </select>
+                    </div>
+                    <div class="col-span-3">
+                        <label class="block text-sm font-medium text-gray-300 mb-1">URL</label>
+                        <input type="url" id="cap-url" required class="auth-input" placeholder="https://api.example.com/users/123">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-1">Path</label>
+                    <input type="text" id="cap-path" required class="auth-input" placeholder="/api/users/123">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-1">Request Headers (JSON)</label>
+                    <textarea id="cap-headers" rows="3" class="auth-input font-mono text-xs" placeholder='{"Authorization": "Bearer ...", "Content-Type": "application/json"}'></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-1">Request Body</label>
+                    <textarea id="cap-body" rows="3" class="auth-input font-mono text-xs" placeholder="Optional request body"></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1">Response Status</label>
+                        <input type="number" id="cap-status" class="auth-input" placeholder="200">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1">Response Body</label>
+                        <input type="text" id="cap-response" class="auth-input" placeholder='{"id": 123}'>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary w-full py-2.5">Capture Request</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- New Scan Modal -->
+    <div id="scan-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-lg font-semibold">New Test Campaign</h3>
+                <button onclick="this.closest('.modal-overlay').classList.add('hidden')" class="text-gray-400 hover:text-white">&times;</button>
+            </div>
+            <form id="scan-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-1">Campaign Name</label>
+                    <input type="text" id="scan-name" required class="auth-input" placeholder="e.g. Full IDOR Scan">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-2">Test Types</label>
+                    <div class="space-y-2">
+                        <label class="flex items-center gap-2 text-sm"><input type="checkbox" value="idor" checked class="scan-type accent-emerald-500"> IDOR Detection</label>
+                        <label class="flex items-center gap-2 text-sm"><input type="checkbox" value="privilege_escalation" checked class="scan-type accent-emerald-500"> Privilege Escalation</label>
+                        <label class="flex items-center gap-2 text-sm"><input type="checkbox" value="missing_auth" checked class="scan-type accent-emerald-500"> Missing Access Control</label>
+                        <label class="flex items-center gap-2 text-sm"><input type="checkbox" value="data_leak" class="scan-type accent-emerald-500"> Data Leakage</label>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary w-full py-2.5">Create Campaign</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Auth Config Modal -->
+    <div id="auth-config-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-lg font-semibold">Add Auth Config</h3>
+                <button onclick="this.closest('.modal-overlay').classList.add('hidden')" class="text-gray-400 hover:text-white">&times;</button>
+            </div>
+            <form id="auth-config-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-1">Role Name</label>
+                    <input type="text" id="ac-role" required class="auth-input" placeholder="e.g. attacker, victim, admin">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-1">Auth Type</label>
+                    <select id="ac-type" class="auth-input">
+                        <option value="jwt">JWT</option>
+                        <option value="api_key">API Key</option>
+                        <option value="session">Session Cookie</option>
+                        <option value="basic">Basic Auth</option>
+                        <option value="oauth">OAuth</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-1">Token / Key Value</label>
+                    <textarea id="ac-token" rows="3" required class="auth-input font-mono text-xs" placeholder="Paste token, API key, or session ID"></textarea>
+                </div>
+                <div>
+                    <label class="flex items-center gap-2 text-sm">
+                        <input type="checkbox" id="ac-attacker" class="accent-emerald-500">
+                        This is an attacker role
+                    </label>
+                </div>
+                <button type="submit" class="btn-primary w-full py-2.5">Add Auth Config</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Sidebar overlay for mobile -->
+    <div id="sidebar-overlay" class="fixed inset-0 bg-black/50 z-30 hidden lg:hidden" onclick="toggleSidebar()"></div>
+
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/dashboard.js"></script>
+</body>
+</html>
