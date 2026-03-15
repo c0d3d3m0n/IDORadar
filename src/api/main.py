@@ -16,7 +16,7 @@ from fastapi.staticfiles import StaticFiles
 
 from src.core.config import get_settings
 from src.core.database import engine, Base
-from src.api.routes import auth, projects, traffic, auth_configs, testing, vulnerabilities
+from src.api.routes import auth, projects, traffic, auth_configs, testing, vulnerabilities, swagger_test
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent.parent / "frontend"
 
@@ -68,6 +68,7 @@ app.include_router(auth_configs.router, prefix="/api")
 app.include_router(testing.router, prefix="/api")
 app.include_router(vulnerabilities.router, prefix="/api")
 app.include_router(vulnerabilities.report_router, prefix="/api")
+app.include_router(swagger_test.router, prefix="/api")
 
 # ── Static files & landing page ────────────────────────────────────
 

@@ -253,3 +253,68 @@ class Vulnerability(Base):
         Index("ix_vulnerabilities_type", "vulnerability_type"),
         Index("ix_vulnerabilities_status", "status"),
     )
+
+
+class SwaggerProject(Base):
+    """Uploaded OpenAPI/Swagger specification for a project."""
+
+    __tablename__ = "swagger_projects"
+
+    id = Column(Integer, primary_key=True, index=True)
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=False)
+    spec_name = Column(String(255), nullable=False)
+    spec_content = Column(Text, nullable=False)  # JSON/YAML content
+    endpoints_count = Column(Integer, default=0)
+    auth_schemes = Column(JSON, nullable=True)  # List of auth schemes
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+    updated_at = Column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+    project = relationship("Project")
+
+    __table_args__ = (
+        Index("ix_swagger_projects_project_id", "project_id"),
+    )
+
+
+class EnvironmentVariable(Base):
+    """Environment variables for test execution."""
+
+    __tablename__ = "environment_variables"
+
+    id = Column(Integer, primary_key=True, index=True)
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=False)
+    key = Column(String(255), nullable=False)
+    value = Column(Text, nullable=False)  # Encrypted if sensitive
+    is_sensitive = Column(Boolean, default=False)
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+    updated_at = Column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+    project = relationship("Project")
+
+    __table_args__ = (
+        Index("ix_env_vars_project_key", "project_id", "key"),
+    )
+
+
+class SwaggerTestExecution(Base):
+    """Record of a swagger-based test execution."""
+
+    __tablename__ = "swagger_test_executions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=False)
+    session_id = Column(String(100), nullable=False, unique=True, index=True)
+    total_tests = Column(Integer, default=0)
+    passed_tests = Column(Integer, default=0)
+    failed_tests = Column(Integer, default=0)
+    error_tests = Column(Integer, default=0)
+    execution_time = Column(Integer, nullable=False)  # seconds
+    html_report = Column(Text, nullable=True)
+    json_results = Column(JSON, nullable=True)
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+
+    project = relationship("Project")
+
+    __table_args__ = (
+        Index("ix_swagger_executions_project_id", "project_id"),
+    )
