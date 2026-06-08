@@ -3,102 +3,87 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Swagger API Tester | IDORadar</title>
+    <title>Swagger Tester | IDORadar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        dark: { 900: '#0a0e17', 800: '#111827', 700: '#1a2332', 600: '#243044' },
+                        neon: { green: '#00ff88', blue: '#00d4ff', purple: '#a855f7', red: '#ff3366', orange: '#ff8800' },
+                    },
+                    fontFamily: { mono: ['JetBrains Mono', 'monospace'], sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
-        }
-
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-        }
-
-        header {
-            background: white;
-            padding: 24px;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            margin-bottom: 24px;
-        }
-
-        h1 {
-            color: #333;
-            margin-bottom: 8px;
-            font-size: 28px;
-        }
-
-        .subtitle {
-            color: #666;
-            font-size: 14px;
-        }
-
-        .tabs {
+        /* Navigation */
+        .nav-link {
             display: flex;
-            gap: 8px;
-            margin-bottom: 20px;
-        }
-
-        .tab-btn {
-            padding: 10px 20px;
-            border: none;
-            background: #f0f0f0;
-            color: #333;
-            cursor: pointer;
-            border-radius: 6px;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 16px;
+            color: #9ca3af;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.2s;
             font-size: 14px;
             font-weight: 500;
-            transition: all 0.3s;
+            border-left: 2px solid transparent;
+        }
+        .nav-link:hover {
+            color: #fff;
+            background: #1a2332;
+        }
+        .nav-link.active {
+            background: #1a2332;
+            color: #00ff88;
+            border-left-color: #00ff88;
         }
 
-        .tab-btn.active {
-            background: #667eea;
-            color: white;
-        }
-
-        .tab-btn:hover {
-            background: #e0e0e0;
-        }
-
-        .tab-btn.active:hover {
-            background: #667eea;
-        }
-
-        .tab-content {
-            display: none;
-        }
-
-        .tab-content.active {
-            display: block;
-        }
-
+        /* Card */
         .card {
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            background: #111827;
+            border: 1px solid rgba(55,65,81,0.5);
+            border-radius: 8px;
             padding: 24px;
             margin-bottom: 24px;
         }
 
-        .form-group {
-            margin-bottom: 20px;
+        /* Tabs */
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .tab-btn {
+            padding: 12px 16px;
+            border: none;
+            border-bottom: 2px solid transparent;
+            background: transparent;
+            color: #9ca3af;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
         }
+        .tab-btn:hover { color: #00ff88; }
+        .tab-btn.active {
+            color: #00ff88;
+            border-bottom-color: #00ff88;
+        }
+
+        /* Form elements */
+        .form-group { margin-bottom: 20px; }
 
         label {
             display: block;
             margin-bottom: 8px;
-            color: #333;
-            font-weight: 500;
             font-size: 14px;
+            font-weight: 500;
+            color: #d1d5db;
         }
 
         input[type="text"],
@@ -107,432 +92,388 @@
         textarea,
         select {
             width: 100%;
-            padding: 12px;
-            border: 1px solid #e0e0e0;
-            border-radius: 6px;
+            padding: 10px 16px;
+            background: #1a2332;
+            border: 1px solid #374151;
+            border-radius: 8px;
+            color: #f3f4f6;
             font-size: 14px;
-            font-family: inherit;
-            transition: border-color 0.3s;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: all 0.2s;
+            box-sizing: border-box;
         }
-
         input[type="text"]:focus,
         input[type="password"]:focus,
         input[type="number"]:focus,
         textarea:focus,
         select:focus {
-            outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            border-color: rgba(0,255,136,0.5);
+            box-shadow: 0 0 0 3px rgba(0,255,136,0.1);
         }
 
         input[type="file"] {
-            padding: 10px;
+            width: 100%;
+            padding: 10px 0;
+            color: #9ca3af;
+            font-size: 14px;
             cursor: pointer;
         }
 
         textarea {
-            min-height: 120px;
+            min-height: 128px;
             resize: vertical;
-            font-family: 'Monaco', 'Courier New', monospace;
+            font-family: 'JetBrains Mono', monospace;
             font-size: 13px;
+            line-height: 1.5;
         }
 
+        select {
+            background-color: #1a2332;
+            cursor: pointer;
+        }
+        select option { background: #1a2332; }
+
+        /* Buttons */
         .btn {
-            padding: 12px 24px;
+            padding: 10px 24px;
             border: none;
-            border-radius: 6px;
+            border-radius: 8px;
             font-size: 14px;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.3s;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
         }
-
         .btn-primary {
-            background: #667eea;
-            color: white;
+            background: #00ff88;
+            color: #0a0e17;
         }
-
         .btn-primary:hover {
-            background: #5568d3;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+            background: rgba(0,255,136,0.85);
+            box-shadow: 0 4px 16px rgba(0,255,136,0.25);
         }
-
         .btn-secondary {
-            background: #f0f0f0;
-            color: #333;
+            background: #1a2332;
+            color: #d1d5db;
+            border: 1px solid #374151;
         }
-
-        .btn-secondary:hover {
-            background: #e0e0e0;
-        }
-
+        .btn-secondary:hover { background: #243044; }
         .btn-success {
-            background: #48bb78;
-            color: white;
+            background: #00ff88;
+            color: #0a0e17;
         }
+        .btn-success:hover { background: rgba(0,255,136,0.85); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-        .btn-success:hover {
-            background: #38a169;
-        }
-
-        .btn-danger {
-            background: #f56565;
-            color: white;
-        }
-
-        .btn-danger:hover {
-            background: #e53e3e;
-        }
-
-        .btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
+        /* Alerts */
         .alert {
             padding: 12px 16px;
-            border-radius: 6px;
-            margin-bottom: 16px;
+            border-radius: 8px;
             font-size: 14px;
+            margin-bottom: 16px;
+            border: 1px solid;
         }
+        .alert-success { background: rgba(0,255,136,0.08); color: #00ff88; border-color: rgba(0,255,136,0.3); }
+        .alert-error   { background: rgba(255,51,102,0.08); color: #ff3366; border-color: rgba(255,51,102,0.3); }
+        .alert-info    { background: rgba(0,212,255,0.08);  color: #00d4ff; border-color: rgba(0,212,255,0.3); }
 
-        .alert-success {
-            background: #c6f6d5;
-            color: #22543d;
-            border-left: 4px solid #48bb78;
-        }
-
-        .alert-error {
-            background: #fed7d7;
-            color: #742a2a;
-            border-left: 4px solid #f56565;
-        }
-
-        .alert-info {
-            background: #bee3f8;
-            color: #2c5282;
-            border-left: 4px solid #4299e1;
-        }
-
+        /* Endpoints */
         .endpoint-item {
-            background: #f9fafb;
-            border: 1px solid #e5e7eb;
-            border-radius: 6px;
+            background: #1a2332;
+            border: 1px solid rgba(55,65,81,0.5);
+            border-radius: 8px;
             padding: 12px;
             margin-bottom: 8px;
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 12px;
         }
-
         .endpoint-method {
             display: inline-block;
-            padding: 4px 8px;
+            padding: 4px 10px;
             border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
             font-weight: 600;
             font-size: 12px;
-            margin-right: 8px;
-            min-width: 50px;
+            min-width: 60px;
             text-align: center;
         }
-
-        .method-get {
-            background: #dbeafe;
-            color: #0c4a6e;
-        }
-
-        .method-post {
-            background: #dcfce7;
-            color: #166534;
-        }
-
-        .method-put {
-            background: #fed7aa;
-            color: #92400e;
-        }
-
-        .method-delete {
-            background: #fee2e2;
-            color: #991b1b;
-        }
+        .method-get    { background: rgba(0,212,255,0.15);  color: #00d4ff; }
+        .method-post   { background: rgba(0,255,136,0.15);  color: #00ff88; }
+        .method-put    { background: rgba(255,136,0,0.15);  color: #ff8800; }
+        .method-delete { background: rgba(255,51,102,0.15); color: #ff3366; }
+        .method-patch  { background: rgba(168,85,247,0.15); color: #a855f7; }
 
         .endpoint-path {
             flex: 1;
-            font-family: 'Monaco', 'Courier New', monospace;
+            font-family: 'JetBrains Mono', monospace;
             font-size: 13px;
-            color: #374151;
+            color: #9ca3af;
         }
 
+        /* Test results */
         .test-result {
-            border-left: 4px solid #e5e7eb;
+            border-left: 4px solid #374151;
             padding: 12px;
             margin-bottom: 8px;
-            background: #f9fafb;
+            background: rgba(26,35,50,0.5);
             border-radius: 4px;
         }
+        .test-result.passed { border-left-color: #00ff88; background: rgba(0,255,136,0.04); }
+        .test-result.failed { border-left-color: #ff3366; background: rgba(255,51,102,0.04); }
+        .test-result.error  { border-left-color: #ff8800; background: rgba(255,136,0,0.04); }
 
-        .test-result.passed {
-            border-left-color: #48bb78;
-            background: #f0fdf4;
-        }
+        .result-header  { font-weight: 600; font-size: 14px; margin-bottom: 4px; color: #e5e7eb; }
+        .result-details { font-size: 12px; color: #9ca3af; margin-top: 2px; }
 
-        .test-result.failed {
-            border-left-color: #f56565;
-            background: #fef2f2;
-        }
-
-        .test-result.error {
-            border-left-color: #eab308;
-            background: #fefce8;
-        }
-
-        .result-header {
-            font-weight: 600;
-            margin-bottom: 4px;
-            font-size: 14px;
-        }
-
-        .result-details {
-            font-size: 13px;
-            color: #666;
-        }
-
+        /* Environment variables */
         .env-var-item {
             display: flex;
             gap: 12px;
             margin-bottom: 12px;
+            align-items: flex-end;
         }
-
-        .env-var-item input {
-            flex: 1;
-        }
-
+        .env-var-item input { flex: 1; }
         .btn-remove {
-            padding: 8px 12px;
-            background: #fee2e2;
-            color: #991b1b;
+            padding: 10px 12px;
+            background: rgba(255,51,102,0.15);
+            color: #ff3366;
             border: none;
-            border-radius: 4px;
-            cursor: pointer;
+            border-radius: 6px;
             font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+            white-space: nowrap;
         }
+        .btn-remove:hover { background: rgba(255,51,102,0.25); }
 
-        .btn-remove:hover {
-            background: #fecaca;
-        }
-
+        /* Progress */
         .progress-bar {
             width: 100%;
             height: 24px;
-            background: #e5e7eb;
-            border-radius: 6px;
+            background: #1a2332;
+            border-radius: 8px;
             overflow: hidden;
             margin-bottom: 12px;
         }
-
         .progress-fill {
             height: 100%;
-            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
-            transition: width 0.3s;
+            background: linear-gradient(90deg, #00ff88 0%, #00d4ff 100%);
             display: flex;
             align-items: center;
             justify-content: center;
-            color: white;
+            color: #0a0e17;
             font-size: 12px;
-            font-weight: 600;
+            font-weight: 700;
+            transition: width 0.3s;
         }
 
+        /* Stats */
         .stats {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 12px;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 16px;
             margin-bottom: 20px;
         }
-
         .stat-box {
-            background: #f9fafb;
-            border: 1px solid #e5e7eb;
-            border-radius: 6px;
+            background: #1a2332;
+            border: 1px solid rgba(55,65,81,0.5);
+            border-radius: 8px;
             padding: 16px;
             text-align: center;
         }
-
         .stat-value {
-            font-size: 28px;
+            font-size: 32px;
             font-weight: 700;
-            color: #667eea;
+            font-family: 'JetBrains Mono', monospace;
+            color: #00ff88;
         }
+        .stat-label { font-size: 12px; color: #9ca3af; margin-top: 4px; }
 
-        .stat-label {
-            font-size: 12px;
-            color: #666;
-            margin-top: 4px;
-        }
-
+        /* Spinner */
         .spinner {
-            border: 3px solid #f3f3f3;
-            border-top: 3px solid #667eea;
-            border-radius: 50%;
-            width: 20px;
-            height: 20px;
-            animation: spin 1s linear infinite;
             display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 3px solid #374151;
+            border-top-color: #00ff88;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
             margin-right: 8px;
+            vertical-align: middle;
         }
-
         @keyframes spin {
-            0% { transform: rotate(0deg); }
+            0%   { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
         }
-
         .loading {
             display: flex;
             align-items: center;
-            color: #667eea;
+            color: #00ff88;
             font-weight: 500;
+            font-size: 14px;
         }
 
+        /* Code block */
         .code-block {
-            background: #1f2937;
-            color: #e5e7eb;
+            background: #0a0e17;
+            color: #d1d5db;
             padding: 12px;
             border-radius: 6px;
             overflow-x: auto;
-            font-family: 'Monaco', 'Courier New', monospace;
+            font-family: 'JetBrains Mono', monospace;
             font-size: 12px;
-            line-height: 1.4;
-        }
-
-        .two-columns {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            margin-bottom: 20px;
-        }
-
-        @media (max-width: 768px) {
-            .two-columns {
-                grid-template-columns: 1fr;
-            }
+            line-height: 1.5;
         }
     </style>
 </head>
-<body>
-    <div class="container">
-        <header>
-            <h1>🔍 Swagger API Tester</h1>
-            <p class="subtitle">Upload API documentation and automate security testing with variable injection</p>
+<body class="bg-dark-900 text-gray-100 font-sans antialiased">
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed left-0 top-0 h-full w-64 bg-dark-800 border-r border-gray-800/50 z-40 flex flex-col transition-transform -translate-x-full lg:translate-x-0">
+        <!-- Logo -->
+        <div class="px-6 py-5 border-b border-gray-800/50">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-neon-green to-neon-blue flex items-center justify-center">
+                    <svg class="w-5 h-5 text-dark-900" fill="currentColor" viewBox="0 0 20 20"><path d="M13 7H7v6h6V7z"/></svg>
+                </div>
+                <span class="font-bold text-lg">IDORadar</span>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+            <a href="/static/dashboard.html" class="nav-link">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                Dashboard
+            </a>
+            <a href="/static/swagger-tester.html" class="nav-link active">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+                Swagger Tester
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main content -->
+    <div class="lg:pl-64">
+        <!-- Top bar -->
+        <header class="sticky top-0 z-30 bg-dark-900/80 backdrop-blur-xl border-b border-gray-800/50 px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <button id="sidebar-toggle" class="lg:hidden text-gray-400 hover:text-white">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+                <h1 class="text-2xl font-bold text-neon-green">🔍 Swagger API Tester</h1>
+            </div>
         </header>
 
-        <div class="tabs">
-            <button class="tab-btn active" onclick="showTab('upload')">Upload</button>
-            <button class="tab-btn" onclick="showTab('endpoints')">Endpoints</button>
-            <button class="tab-btn" onclick="showTab('env-vars')">Environment</button>
-            <button class="tab-btn" onclick="showTab('generate')">Generate Tests</button>
-            <button class="tab-btn" onclick="showTab('execute')">Execute Tests</button>
-            <button class="tab-btn" onclick="showTab('results')">Results</button>
-        </div>
-
-        <!-- Upload Tab -->
-        <div id="upload" class="tab-content active">
-            <div class="card">
-                <h2>Upload Swagger/OpenAPI Specification</h2>
-                <br>
-                <div class="form-group">
-                    <label for="projectId">Project ID</label>
-                    <input type="number" id="projectId" placeholder="Enter project ID" value="1">
-                </div>
-                <div class="form-group">
-                    <label for="specName">Specification Name</label>
-                    <input type="text" id="specName" placeholder="e.g., My API v1.0">
-                </div>
-                <div class="form-group">
-                    <label for="specContent">OpenAPI/Swagger JSON or YAML</label>
-                    <textarea id="specContent" placeholder='{"openapi": "3.0.0", ...}'></textarea>
-                </div>
-                <div class="form-group">
-                    <label for="specFile">Or Upload File</label>
-                    <input type="file" id="specFile" accept=".json,.yaml,.yml">
-                </div>
-                <button class="btn btn-primary" onclick="uploadSpec()">Upload Specification</button>
+        <div class="p-6">
+            <!-- Tabs -->
+            <div class="flex gap-2 mb-6 border-b border-gray-800/50 flex-wrap">
+                <button class="tab-btn active" onclick="showTab('upload')">Upload</button>
+                <button class="tab-btn" onclick="showTab('endpoints')">Endpoints</button>
+                <button class="tab-btn" onclick="showTab('env-vars')">Environment</button>
+                <button class="tab-btn" onclick="showTab('generate')">Generate</button>
+                <button class="tab-btn" onclick="showTab('execute')">Execute</button>
+                <button class="tab-btn" onclick="showTab('results')">Results</button>
             </div>
-            <div id="uploadStatus"></div>
-        </div>
 
-        <!-- Endpoints Tab -->
-        <div id="endpoints" class="tab-content">
-            <div class="card">
-                <h2>Extracted Endpoints</h2>
-                <br>
-                <button class="btn btn-secondary" onclick="loadEndpoints()">Refresh Endpoints</button>
-                <br><br>
-                <div id="endpointsList"></div>
-            </div>
-        </div>
-
-        <!-- Environment Variables Tab -->
-        <div id="env-vars" class="tab-content">
-            <div class="card">
-                <h2>Environment Variables</h2>
-                <p style="color: #666; font-size: 13px; margin-bottom: 20px;">
-                    Add variables that will be used in tests (e.g., {{AUTH_TOKEN}}, {{BASE_URL}})
-                </p>
-                <div id="envVarsList"></div>
-                <button class="btn btn-secondary" onclick="addEnvVar()" style="margin-bottom: 20px;">Add Variable</button>
-                <button class="btn btn-primary" onclick="saveEnvVars()">Save Variables</button>
-            </div>
-            <div id="envStatus"></div>
-        </div>
-
-        <!-- Generate Tests Tab -->
-        <div id="generate" class="tab-content">
-            <div class="card">
-                <h2>Generate Test Cases</h2>
-                <br>
-                <div class="form-group">
-                    <label><input type="checkbox" id="includeAuth" checked> Include Authentication Tests</label>
+            <!-- Upload Tab -->
+            <div id="upload" class="tab-content active">
+                <div class="card">
+                    <h2 class="text-xl font-bold mb-4 text-neon-green">Upload Swagger/OpenAPI Specification</h2>
+                    <div class="form-group">
+                        <label for="projectId">Project ID</label>
+                        <input type="number" id="projectId" placeholder="Enter project ID" value="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="specName">Specification Name</label>
+                        <input type="text" id="specName" placeholder="e.g., My API v1.0">
+                    </div>
+                    <div class="form-group">
+                        <label for="specContent">OpenAPI/Swagger JSON or YAML</label>
+                        <textarea id="specContent" placeholder='{"openapi": "3.0.0", ...}'></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="specFile">Or Upload File</label>
+                        <input type="file" id="specFile" accept=".json,.yaml,.yml">
+                    </div>
+                    <button class="btn btn-primary" onclick="uploadSpec()">Upload Specification</button>
                 </div>
-                <div class="form-group">
-                    <label><input type="checkbox" id="includeIdor" checked> Include IDOR Tests</label>
-                </div>
-                <div class="form-group">
-                    <label><input type="checkbox" id="includeParams" checked> Include Parameter Validation Tests</label>
-                </div>
-                <button class="btn btn-primary" onclick="generateTests()">Generate Test Suite</button>
+                <div id="uploadStatus"></div>
             </div>
-            <div id="generateStatus"></div>
-            <div id="testPlan"></div>
-        </div>
 
-        <!-- Execute Tests Tab -->
-        <div id="execute" class="tab-content">
-            <div class="card">
-                <h2>Execute Tests</h2>
-                <br>
-                <div class="form-group">
-                    <label for="testFilter">Filter by Test Type</label>
-                    <select id="testFilter">
-                        <option value="">All Tests</option>
-                        <option value="standard">Standard</option>
-                        <option value="auth">Authentication</option>
-                        <option value="idor">IDOR</option>
-                        <option value="parameter">Parameter Validation</option>
-                    </select>
+            <!-- Endpoints Tab -->
+            <div id="endpoints" class="tab-content">
+                <div class="card">
+                    <h2 class="text-xl font-bold mb-4 text-neon-green">Extracted Endpoints</h2>
+                    <button class="btn btn-secondary mb-4" onclick="loadEndpoints()">Refresh Endpoints</button>
+                    <div id="endpointsList"></div>
                 </div>
-                <button class="btn btn-success" onclick="executeTests()">Execute Test Suite</button>
             </div>
-            <div id="executeStatus"></div>
-        </div>
 
-        <!-- Results Tab -->
-        <div id="results" class="tab-content">
-            <div class="card">
-                <h2>Test Results</h2>
-                <br>
-                <div id="resultsSummary"></div>
-                <div id="resultsDetails"></div>
-                <div id="htmlReport" style="margin-top: 20px;"></div>
+            <!-- Environment Variables Tab -->
+            <div id="env-vars" class="tab-content">
+                <div class="card">
+                    <h2 class="text-xl font-bold mb-4 text-neon-green">Environment Variables</h2>
+                    <p class="text-gray-400 text-sm mb-4">
+                        Add variables that will be used in tests (e.g., {{AUTH_TOKEN}}, {{BASE_URL}})
+                    </p>
+                    <div id="envVarsList"></div>
+                    <button class="btn btn-secondary mb-4" onclick="addEnvVar()">Add Variable</button>
+                    <button class="btn btn-primary" onclick="saveEnvVars()">Save Variables</button>
+                </div>
+                <div id="envStatus"></div>
+            </div>
+
+            <!-- Generate Tests Tab -->
+            <div id="generate" class="tab-content">
+                <div class="card">
+                    <h2 class="text-xl font-bold mb-4 text-neon-green">Generate Test Cases</h2>
+                    <div class="form-group">
+                        <label><input type="checkbox" id="includeAuth" checked> Include Authentication Tests</label>
+                    </div>
+                    <div class="form-group">
+                        <label><input type="checkbox" id="includeIdor" checked> Include IDOR Tests</label>
+                    </div>
+                    <div class="form-group">
+                        <label><input type="checkbox" id="includeParams" checked> Include Parameter Validation Tests</label>
+                    </div>
+                    <button class="btn btn-primary" onclick="generateTests()">Generate Test Suite</button>
+                </div>
+                <div id="generateStatus"></div>
+                <div id="testPlan"></div>
+            </div>
+
+            <!-- Execute Tests Tab -->
+            <div id="execute" class="tab-content">
+                <div class="card">
+                    <h2 class="text-xl font-bold mb-4 text-neon-green">Execute Tests</h2>
+                    <div class="form-group">
+                        <label for="testFilter">Filter by Test Type</label>
+                        <select id="testFilter">
+                            <option value="">All Tests</option>
+                            <option value="standard">Standard</option>
+                            <option value="auth">Authentication</option>
+                            <option value="idor">IDOR</option>
+                            <option value="parameter">Parameter Validation</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-success" onclick="executeTests()">Execute Test Suite</button>
+                </div>
+                <div id="executeStatus"></div>
+            </div>
+
+            <!-- Results Tab -->
+            <div id="results" class="tab-content">
+                <div class="card">
+                    <h2 class="text-xl font-bold mb-4 text-neon-green">Test Results</h2>
+                    <div id="resultsSummary"></div>
+                    <div id="resultsDetails"></div>
+                    <div id="htmlReport" class="mt-6"></div>
+                </div>
             </div>
         </div>
     </div>
@@ -557,39 +498,37 @@
 
         function showStatus(elementId, message, type = 'info') {
             const element = document.getElementById(elementId);
-            if (element) {
-                element.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
-            }
+            const alertClass = type === 'success' ? 'alert-success' : type === 'error' ? 'alert-error' : 'alert-info';
+            element.innerHTML = `<div class="alert ${alertClass}">${message}</div>`;
         }
 
         async function uploadSpec() {
             const projectId = document.getElementById('projectId').value;
             const specName = document.getElementById('specName').value;
-            let specContent = document.getElementById('specContent').value;
+            const fileInput = document.getElementById('specFile');
+            const specContentTextarea = document.getElementById('specContent');
+            let specContent = null;
 
-            if (!projectId || !specContent) {
-                showStatus('uploadStatus', 'Please fill in all required fields', 'error');
+            if (!projectId || !specName) {
+                showStatus('uploadStatus', 'Please enter Project ID and Specification Name', 'error');
                 return;
             }
 
-            // Try to parse content
-            try {
-                JSON.parse(specContent);
-            } catch (e) {
-                showStatus('uploadStatus', 'Invalid JSON format: ' + e.message, 'error');
+            // Check file first
+            if (fileInput.files && fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                specContent = await file.text();
+            } else if (specContentTextarea.value.trim()) {
+                specContent = specContentTextarea.value.trim();
+            } else {
+                showStatus('uploadStatus', 'Please select a file OR paste JSON/YAML content', 'error');
                 return;
             }
-
-            currentProject = projectId;
-
-            showStatus('uploadStatus', '<div class="loading"><span class="spinner"></span>Uploading specification...</div>', 'info');
 
             try {
                 const response = await fetch('/api/swagger/upload', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         project_id: parseInt(projectId),
                         spec_name: specName,
@@ -598,277 +537,187 @@
                 });
 
                 if (response.ok) {
-                    const data = await response.json();
-                    showStatus('uploadStatus', 
-                        `✓ Successfully uploaded specification!<br>
-                        <strong>Endpoints:</strong> ${data.endpoints_count}<br>
-                        <strong>Auth Schemes:</strong> ${data.auth_schemes.join(', ') || 'None'}`, 
-                        'success');
-                    loadEndpoints();
+                    currentProject = parseInt(projectId);
+                    showStatus('uploadStatus', 'Specification uploaded successfully!', 'success');
+                    await loadEndpoints();
                 } else {
-                    const error = await response.json();
-                    showStatus('uploadStatus', 'Error: ' + error.detail, 'error');
+                    showStatus('uploadStatus', 'Failed to upload specification', 'error');
                 }
             } catch (error) {
-                showStatus('uploadStatus', 'Network error: ' + error.message, 'error');
+                showStatus('uploadStatus', `Error: ${error.message}`, 'error');
             }
         }
 
         async function loadEndpoints() {
-            if (!currentProject) {
-                showStatus('uploadStatus', 'Please upload a specification first', 'error');
-                return;
-            }
-
             try {
                 const response = await fetch(`/api/swagger/endpoints/${currentProject}`);
                 if (response.ok) {
                     const data = await response.json();
-                    displayEndpoints(data.endpoints);
-                } else if (response.status === 404) {
-                    document.getElementById('endpointsList').innerHTML = 
-                        '<div class="alert alert-info">No endpoints found. Upload a specification first.</div>';
-                } else {
-                    showStatus('uploadStatus', 'Error loading endpoints', 'error');
+                    const list = document.getElementById('endpointsList');
+                    list.innerHTML = '';
+
+                    data.endpoints.forEach(ep => {
+                        const item = document.createElement('div');
+                        item.className = 'endpoint-item';
+                        item.innerHTML = `
+                            <span class="endpoint-method method-${ep.method.toLowerCase()}">${ep.method}</span>
+                            <span class="endpoint-path">${ep.path}</span>
+                            <span class="text-gray-500 text-xs">${ep.summary || 'No description'}</span>
+                        `;
+                        list.appendChild(item);
+                    });
                 }
             } catch (error) {
-                console.error('Error:', error);
+                console.error('Error loading endpoints:', error);
             }
-        }
-
-        function displayEndpoints(endpoints) {
-            let html = `<p style="color: #666; margin-bottom: 12px;">Found <strong>${endpoints.length}</strong> endpoints:</p>`;
-            
-            endpoints.forEach(ep => {
-                const methodClass = `method-${ep.method.toLowerCase()}`;
-                html += `
-                    <div class="endpoint-item">
-                        <div>
-                            <span class="endpoint-method ${methodClass}">${ep.method}</span>
-                            <span class="endpoint-path">${ep.path}</span>
-                        </div>
-                        <div style="text-align: right; font-size: 12px; color: #999;">
-                            ${ep.security_required ? '🔒 Auth' : ''}
-                            ${ep.deprecated ? '⚠️ Deprecated' : ''}
-                        </div>
-                    </div>
-                `;
-            });
-
-            document.getElementById('endpointsList').innerHTML = html;
         }
 
         function addEnvVar() {
             const list = document.getElementById('envVarsList');
-            const newId = 'env-' + Date.now();
-            
             const item = document.createElement('div');
             item.className = 'env-var-item';
-            item.id = newId;
             item.innerHTML = `
                 <input type="text" placeholder="Variable name (e.g., AUTH_TOKEN)" class="env-key">
                 <input type="text" placeholder="Value" class="env-value">
-                <label style="margin: 0; font-weight: normal; font-size: 12px;">
-                    <input type="checkbox" class="env-sensitive"> Sensitive
-                </label>
-                <button class="btn-remove" onclick="removeEnvVar('${newId}')">Remove</button>
+                <button class="btn-remove" onclick="this.parentElement.remove()">Remove</button>
             `;
-            
             list.appendChild(item);
         }
 
-        function removeEnvVar(id) {
-            document.getElementById(id)?.remove();
-        }
-
         async function saveEnvVars() {
-            if (!currentProject) {
-                showStatus('envStatus', 'Please select a project first', 'error');
-                return;
-            }
-
-            const items = document.querySelectorAll('#envVarsList .env-var-item');
-            const variables = [];
-
-            items.forEach(item => {
+            const vars = [];
+            document.querySelectorAll('.env-var-item').forEach(item => {
                 const key = item.querySelector('.env-key').value;
                 const value = item.querySelector('.env-value').value;
-                const isSensitive = item.querySelector('.env-sensitive').checked;
-
                 if (key && value) {
-                    variables.push({ key, value, is_sensitive: isSensitive });
+                    vars.push({ key, value });
                 }
             });
-
-            if (variables.length === 0) {
-                showStatus('envStatus', 'Please add at least one variable', 'error');
-                return;
-            }
 
             try {
                 const response = await fetch('/api/swagger/env-variables', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        project_id: parseInt(currentProject),
-                        variables
+                        project_id: currentProject,
+                        variables: vars
                     })
                 });
 
                 if (response.ok) {
-                    const data = await response.json();
-                    showStatus('envStatus', `✓ Saved ${data.variables_count} environment variables`, 'success');
+                    showStatus('envStatus', 'Environment variables saved successfully!', 'success');
                 } else {
-                    showStatus('envStatus', 'Error saving variables', 'error');
+                    showStatus('envStatus', 'Failed to save environment variables', 'error');
                 }
             } catch (error) {
-                showStatus('envStatus', 'Network error: ' + error.message, 'error');
+                showStatus('envStatus', `Error: ${error.message}`, 'error');
             }
         }
 
         async function generateTests() {
-            if (!currentProject) {
-                showStatus('generateStatus', 'Please upload a specification first', 'error');
-                return;
-            }
-
-            showStatus('generateStatus', '<div class="loading"><span class="spinner"></span>Generating tests...</div>', 'info');
-
             try {
                 const response = await fetch('/api/swagger/generate-tests', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        project_id: parseInt(currentProject),
-                        include_auth_tests: document.getElementById('includeAuth').checked,
-                        include_idor_tests: document.getElementById('includeIdor').checked,
-                        include_parameter_tests: document.getElementById('includeParams').checked,
+                        project_id: currentProject,
+                        include_auth: document.getElementById('includeAuth').checked,
+                        include_idor: document.getElementById('includeIdor').checked,
+                        include_params: document.getElementById('includeParams').checked
                     })
                 });
 
                 if (response.ok) {
                     const data = await response.json();
-                    showStatus('generateStatus', 
-                        `✓ Generated ${data.total_tests} test cases in ${data.generation_time.toFixed(2)}s`, 
-                        'success');
-                    
-                    // Display test plan
-                    let html = '<h3 style="margin: 20px 0 16px 0;">Test Plan Preview</h3>';
-                    html += `<p style="color: #666; margin-bottom: 12px;">Showing first 10 tests:</p>`;
-                    
-                    data.test_plans.slice(0, 10).forEach(test => {
-                        html += `
-                            <div style="background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 6px; padding: 12px; margin-bottom: 8px;">
-                                <div style="font-weight: 600; color: #333;">${test.name}</div>
-                                <div style="font-size: 12px; color: #666; margin-top: 4px;">
-                                    ${test.method} ${test.endpoint} • ${test.test_type}
-                                </div>
+                    showStatus('generateStatus', `Generated ${data.total_tests} test cases!`, 'success');
+                    document.getElementById('testPlan').innerHTML = `
+                        <div class="card">
+                            <div class="stats">
+                                <div class="stat-box"><div class="stat-value">${data.standard}</div><div class="stat-label">Standard</div></div>
+                                <div class="stat-box"><div class="stat-value">${data.auth}</div><div class="stat-label">Auth</div></div>
+                                <div class="stat-box"><div class="stat-value">${data.idor}</div><div class="stat-label">IDOR</div></div>
+                                <div class="stat-box"><div class="stat-value">${data.parameter}</div><div class="stat-label">Parameter</div></div>
                             </div>
-                        `;
-                    });
-                    
-                    document.getElementById('testPlan').innerHTML = html;
+                        </div>
+                    `;
                 } else {
-                    const error = await response.json();
-                    showStatus('generateStatus', 'Error: ' + error.detail, 'error');
+                    showStatus('generateStatus', 'Failed to generate tests', 'error');
                 }
             } catch (error) {
-                showStatus('generateStatus', 'Network error: ' + error.message, 'error');
+                showStatus('generateStatus', `Error: ${error.message}`, 'error');
             }
         }
 
         async function executeTests() {
-            if (!currentProject) {
-                showStatus('executeStatus', 'Please generate tests first', 'error');
-                return;
-            }
-
-            showStatus('executeStatus', '<div class="loading"><span class="spinner"></span>Executing tests...</div>', 'info');
+            showStatus('executeStatus', '<div class="loading"><div class="spinner"></div>Executing tests...</div>', 'info');
 
             try {
                 const response = await fetch('/api/swagger/execute-tests', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        project_id: parseInt(currentProject),
-                        test_types: document.getElementById('testFilter').value ? [document.getElementById('testFilter').value] : null
+                        project_id: currentProject,
+                        test_filter: document.getElementById('testFilter').value
                     })
                 });
 
                 if (response.ok) {
                     const data = await response.json();
                     testResults = data;
-                    showStatus('executeStatus', `✓ Tests executed in ${data.total_time.toFixed(2)}s`, 'success');
+                    showStatus('executeStatus', 'Tests executed successfully!', 'success');
                     displayResults(data);
-                    showTab('results');
                 } else {
-                    const error = await response.json();
-                    showStatus('executeStatus', 'Error: ' + error.detail, 'error');
+                    showStatus('executeStatus', 'Failed to execute tests', 'error');
                 }
             } catch (error) {
-                showStatus('executeStatus', 'Network error: ' + error.message, 'error');
+                showStatus('executeStatus', `Error: ${error.message}`, 'error');
             }
         }
 
         function displayResults(data) {
-            // Summary statistics
-            const passedPercent = (data.passed / data.total_tests) * 100;
-            let summary = `
+            const summary = document.getElementById('resultsSummary');
+            summary.innerHTML = `
                 <div class="stats">
-                    <div class="stat-box">
-                        <div class="stat-value">${data.total_tests}</div>
-                        <div class="stat-label">Total Tests</div>
-                    </div>
-                    <div class="stat-box">
-                        <div class="stat-value" style="color: #48bb78;">${data.passed}</div>
-                        <div class="stat-label">Passed</div>
-                    </div>
-                    <div class="stat-box">
-                        <div class="stat-value" style="color: #f56565;">${data.failed}</div>
-                        <div class="stat-label">Failed</div>
-                    </div>
-                    <div class="stat-box">
-                        <div class="stat-value" style="color: #eab308;">${data.errors}</div>
-                        <div class="stat-label">Errors</div>
-                    </div>
+                    <div class="stat-box"><div class="stat-value">${data.total}</div><div class="stat-label">Total Tests</div></div>
+                    <div class="stat-box"><div class="stat-value text-neon-green">${data.passed}</div><div class="stat-label">Passed</div></div>
+                    <div class="stat-box"><div class="stat-value text-neon-red">${data.failed}</div><div class="stat-label">Failed</div></div>
+                    <div class="stat-box"><div class="stat-value text-neon-orange">${data.errors}</div><div class="stat-label">Errors</div></div>
                 </div>
-                <div class="progress-bar">
-                    <div class="progress-fill" style="width: ${passedPercent}%">${passedPercent.toFixed(1)}%</div>
-                </div>
-                <p style="color: #666; font-size: 14px;"><strong>Success Rate:</strong> ${data.success_rate}</p>
             `;
 
-            document.getElementById('resultsSummary').innerHTML = summary;
-
-            // Detailed results
-            let details = '<h3 style="margin: 20px 0 16px 0;">Test Details</h3>';
+            const details = document.getElementById('resultsDetails');
+            details.innerHTML = '';
             data.results.forEach(result => {
-                const statusClass = result.status;
-                details += `
-                    <div class="test-result ${statusClass}">
-                        <div class="result-header">${result.test_name}</div>
-                        <div class="result-details">
-                            ${result.method} ${result.endpoint} • ${result.response_status || 'N/A'} • ${result.response_time.toFixed(3)}s
-                            ${result.error_message ? '<br>Error: ' + result.error_message : ''}
-                        </div>
-                    </div>
+                const resultClass = result.status === 'passed' ? 'passed' : result.status === 'failed' ? 'failed' : 'error';
+                const item = document.createElement('div');
+                item.className = `test-result ${resultClass}`;
+                item.innerHTML = `
+                    <div class="result-header">${result.test_name}</div>
+                    <div class="result-details">Status: ${result.status} | Status Code: ${result.status_code}</div>
+                    <div class="result-details">${result.message}</div>
                 `;
+                details.appendChild(item);
             });
 
-            document.getElementById('resultsDetails').innerHTML = details;
+            if (data.html_report) {
+                document.getElementById('htmlReport').innerHTML = `
+                    <div class="card">
+                        <h3 class="text-lg font-bold mb-4 text-neon-green">Detailed Report</h3>
+                        ${data.html_report}
+                    </div>
+                `;
+            }
         }
 
-        // Load endpoints on page load
-        window.addEventListener('load', () => {
-            // Initialize with at least one environment variable input
-            if (document.getElementById('envVarsList').children.length === 0) {
-                addEnvVar();
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebarToggle = document.getElementById('sidebar-toggle');
+            const sidebar = document.getElementById('sidebar');
+
+            if (sidebarToggle) {
+                sidebarToggle.addEventListener('click', function() {
+                    sidebar.classList.toggle('-translate-x-full');
+                });
             }
         });
     </script>

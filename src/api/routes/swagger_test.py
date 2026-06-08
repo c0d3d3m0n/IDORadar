@@ -42,6 +42,21 @@ env_managers: Dict[int, EnvironmentManager] = {}
 swagger_specs: Dict[int, dict] = {}
 
 
+def _get_current_swagger_spec(project_id: int, project: Project) -> Optional[dict]:
+    """Return the cached swagger spec only if it belongs to the current project row."""
+    spec_entry = swagger_specs.get(project_id)
+    if not spec_entry:
+        return None
+
+    project_created_at = spec_entry.get("project_created_at")
+    current_created_at = project.created_at.timestamp() if project.created_at else None
+    if project_created_at != current_created_at:
+        swagger_specs.pop(project_id, None)
+        return None
+
+    return spec_entry
+
+
 @router.post("/upload", response_model=SwaggerUploadResponse)
 async def upload_swagger(
     payload: SwaggerUploadRequest,
@@ -84,6 +99,7 @@ async def upload_swagger(
             "parser": parser,
             "endpoints": endpoints,
             "uploaded_at": time.time(),
+            "project_created_at": project.created_at.timestamp() if project.created_at else None,
         }
 
         logger.info(
@@ -141,14 +157,15 @@ def get_endpoints(
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
 
-    # Check if spec exists
-    if project_id not in swagger_specs:
+    # Check if spec exists for this specific project row
+    spec_entry = _get_current_swagger_spec(project_id, project)
+    if not spec_entry:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Swagger specification not found for this project. Upload first.",
         )
 
-    endpoints = swagger_specs[project_id]["endpoints"]
+    endpoints = spec_entry["endpoints"]
 
     endpoint_infos = [
         EndpointInfo(
@@ -210,10 +227,17 @@ def set_environment_variables(
             f"Added environment variable '{var.key}' for project {payload.project_id}"
         )
 
+    # Build variables list (as dicts) for response
+    exported = manager.export_variables(include_values=True)
+    variables_list = [
+        {"key": k, "value": exported[k].get("value"), "is_sensitive": exported[k].get("sensitive", False)}
+        for k in exported
+    ]
+
     return EnvironmentVariablesResponse(
         project_id=payload.project_id,
         variables_count=len(manager.variables),
-        variables=list(manager.export_variables().keys()),
+        variables=variables_list,
     )
 
 
@@ -244,8 +268,9 @@ def generate_tests(
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
 
-    # Check if spec exists
-    if payload.project_id not in swagger_specs:
+    # Check if spec exists for this specific project row
+    spec_entry = _get_current_swagger_spec(payload.project_id, project)
+    if not spec_entry:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Swagger specification not found. Upload first.",
@@ -270,8 +295,9 @@ def generate_tests(
         test_cases = generator.generate_test_suite()
         generation_time = time.time() - start_time
 
-        # Store generator for later execution
+        # Store generator for later execution and mark generation time
         swagger_specs[payload.project_id]["generator"] = generator
+        swagger_specs[payload.project_id]["generated_at"] = time.time()
 
         # Convert to test plans
         test_plans = [
@@ -332,14 +358,15 @@ async def execute_tests(
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
 
-    # Check prerequisites
-    if payload.project_id not in swagger_specs:
+    # Check prerequisites (spec must be uploaded for this specific project row)
+    spec_entry = _get_current_swagger_spec(payload.project_id, project)
+    if not spec_entry:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Swagger specification not found. Upload first.",
         )
-
-    if payload.project_id not in swagger_specs.get(payload.project_id, {}).get("generator"):
+    # Ensure tests were generated after the project was created
+    if not spec_entry.get("generator") or spec_entry.get("generated_at", 0) < project.created_at.timestamp():
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Tests not generated. Generate tests first.",
