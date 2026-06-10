@@ -182,7 +182,7 @@ class ResponseComparator:
         if similarity > 0.9:
             reasons.append(f"Cross-user data nearly identical ({similarity:.0%})")
             confidence = 90
-        elif similarity > 0.7:
+        elif similarity > 0.8:
             reasons.append(f"Cross-user data highly similar ({similarity:.0%})")
             confidence = 70
         elif similarity > 0.4:

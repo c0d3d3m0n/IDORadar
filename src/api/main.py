@@ -9,14 +9,14 @@ import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from src.core.config import get_settings
 from src.core.database import engine, Base
-from src.api.routes import auth, projects, traffic, auth_configs, testing, vulnerabilities, swagger_test
+from src.api.routes import auth, projects, traffic, auth_configs, testing, vulnerabilities, swagger_test, phase1, scans
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent.parent / "frontend"
 
@@ -69,6 +69,8 @@ app.include_router(testing.router, prefix="/api")
 app.include_router(vulnerabilities.router, prefix="/api")
 app.include_router(vulnerabilities.report_router, prefix="/api")
 app.include_router(swagger_test.router, prefix="/api")
+app.include_router(phase1.router, prefix="/api")
+app.include_router(scans.router, prefix="/api")
 
 # ── Static files & landing page ────────────────────────────────────
 
@@ -77,8 +79,9 @@ if FRONTEND_DIR.is_dir():
 
 
 @app.get("/", tags=["Health"])
-def root():
-    if FRONTEND_DIR.is_dir():
+def root(request: Request):
+    accept_header = request.headers.get("accept", "")
+    if FRONTEND_DIR.is_dir() and "text/html" in accept_header:
         return FileResponse(str(FRONTEND_DIR / "index.html"))
     return {
         "name": settings.app_name,
