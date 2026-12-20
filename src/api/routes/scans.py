@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-import asyncio
 import json
-import uuid
+import logging
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 
@@ -17,13 +16,12 @@ from src.api.deps import get_current_user
 from src.core.database import get_db
 from src.models.models import User
 from src.phase1.models.request import IDORequest, DetectedAuth, AuthType
-from src.phase1.models.workspace import SavedRequest, Workspace
-from src.phase2.executor.http_executor import HttpExecutor
+from src.phase1.models.workspace import ExecutionLog, SavedRequest, Workspace
 from src.phase2.models.scan import AuthScan, AuthScanFinding
-from src.phase2.models.test_result import ScanResult, Severity, TestResult, TestStatus
 from src.phase2.scanner.runner import run_auth_scan
 
 router = APIRouter(prefix="/v1/scans", tags=["Auth Scans"])
+logger = logging.getLogger(__name__)
 
 
 class AuthScanRequest(BaseModel):
@@ -35,9 +33,6 @@ class Envelope(BaseModel):
     success: bool = True
     data: Any = None
     error: Optional[Any] = None
-
-
-_SCAN_STATE: Dict[str, Dict[str, Any]] = {}
 
 
 def _envelope(data: Any = None, error: Any = None, success: bool = True) -> Dict[str, Any]:
@@ -82,17 +77,28 @@ async def start_auth_scan(payload: AuthScanRequest, db: Session = Depends(get_db
     workspace = _load_workspace(db, payload.workspace_id, current_user)
     saved_request = _load_saved_request(db, payload.request_id, workspace.id)
     request = _reconstruct_request(saved_request, workspace.id)
+    latest_execution = (
+        db.query(ExecutionLog)
+        .filter(ExecutionLog.request_id == saved_request.id)
+        .order_by(ExecutionLog.executed_at.desc())
+        .first()
+    )
+    if latest_execution:
+        request.metadata["baseline_response_data"] = {
+            "status_code": latest_execution.status_code,
+            "headers": latest_execution.response_headers or {},
+        }
 
     scan = AuthScan(workspace_id=workspace.id, request_id=saved_request.id, status="running")
     db.add(scan)
     db.commit()
     db.refresh(scan)
 
-    _SCAN_STATE[scan.id] = {"status": "running", "events": asyncio.Queue(), "result": None}
     session_factory = sessionmaker(bind=db.get_bind())
     await _run_scan_task(scan.id, request, session_factory)
 
-    return _envelope({"scan_id": scan.id, "status": "running"})
+    db.refresh(scan)
+    return _envelope({"scan_id": scan.id, "status": scan.status})
 
 
 @router.get("/{scan_id}")
@@ -100,24 +106,40 @@ def get_scan(scan_id: str, db: Session = Depends(get_db), current_user: User = D
     scan = db.query(AuthScan).filter(AuthScan.id == scan_id).first()
     if not scan:
         raise HTTPException(status_code=404, detail="Scan not found")
-    workspace = _load_workspace(db, scan.workspace_id, current_user)
+    _load_workspace(db, scan.workspace_id, current_user)
     findings = db.query(AuthScanFinding).filter(AuthScanFinding.scan_id == scan.id).all()
     return _envelope(_serialize_scan(scan, findings))
 
 
 @router.get("/{scan_id}/stream")
-async def stream_scan(scan_id: str):
-    state = _SCAN_STATE.get(scan_id)
-    if not state:
+async def stream_scan(
+    scan_id: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    scan = db.query(AuthScan).filter(AuthScan.id == scan_id).first()
+    if not scan:
         raise HTTPException(status_code=404, detail="Scan not found")
+    _load_workspace(db, scan.workspace_id, current_user)
 
     async def event_stream():
-        queue: asyncio.Queue = state["events"]
-        while True:
-            event = await queue.get()
-            yield f"data: {json.dumps(event)}\n\n"
-            if event.get("type") == "finished":
-                break
+        findings = (
+            db.query(AuthScanFinding)
+            .filter(AuthScanFinding.scan_id == scan_id)
+            .all()
+        )
+        for finding in findings:
+            yield "data: " + json.dumps(
+                {
+                    "type": "finding",
+                    "test_id": finding.test_id,
+                    "test_name": finding.test_name,
+                    "status": finding.status,
+                    "severity": finding.severity,
+                    "evidence": finding.evidence,
+                }
+            ) + "\n\n"
+        yield f"data: {json.dumps({'type': 'finished', 'scan_id': scan_id})}\n\n"
 
     return StreamingResponse(event_stream(), media_type="text/event-stream")
 
@@ -129,8 +151,7 @@ async def _run_scan_task(scan_id: str, request: IDORequest, session_factory) -> 
         scan = db.query(AuthScan).filter(AuthScan.id == scan_id).first()
         if not scan:
             return
-        executor = HttpExecutor()
-        result = await run_auth_scan(request, executor)
+        result = await run_auth_scan(request)
         scan.status = "completed"
         scan.finished_at = datetime.now(timezone.utc)
         scan.total_tests_run = result.total_tests_run
@@ -140,7 +161,6 @@ async def _run_scan_task(scan_id: str, request: IDORequest, session_factory) -> 
         db.add(scan)
         db.flush()
 
-        queue: asyncio.Queue = _SCAN_STATE[scan_id]["events"]
         for finding in result.findings:
             db.add(
                 AuthScanFinding(
@@ -161,22 +181,16 @@ async def _run_scan_task(scan_id: str, request: IDORequest, session_factory) -> 
                     owasp_ref=finding.owasp_ref,
                 )
             )
-            await queue.put({"type": "finding", **finding.model_dump(mode="json")})
         db.commit()
-        _SCAN_STATE[scan_id]["result"] = result
-        _SCAN_STATE[scan_id]["status"] = "completed"
-        await queue.put({"type": "finished", "scan_id": scan_id})
-    except Exception as exc:
+    except Exception:
+        logger.exception("Passive scan failed for scan %s", scan_id)
         if db:
+            db.rollback()
             scan = db.query(AuthScan).filter(AuthScan.id == scan_id).first()
             if scan:
                 scan.status = "failed"
                 scan.finished_at = datetime.now(timezone.utc)
                 db.commit()
-        state = _SCAN_STATE.get(scan_id)
-        if state:
-            await state["events"].put({"type": "error", "error": str(exc)})
-            await state["events"].put({"type": "finished", "scan_id": scan_id})
     finally:
         if db:
             db.close()

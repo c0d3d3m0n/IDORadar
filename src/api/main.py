@@ -16,7 +16,19 @@ from fastapi.staticfiles import StaticFiles
 
 from src.core.config import get_settings
 from src.core.database import engine, Base
-from src.api.routes import auth, projects, traffic, auth_configs, testing, vulnerabilities, swagger_test, phase1, scans
+from src.api.routes import (
+    admin,
+    auth,
+    projects,
+    traffic,
+    auth_configs,
+    testing,
+    vulnerabilities,
+    swagger_test,
+    phase1,
+    scans,
+)
+from src.phase2.scanner.registry import load_test_registry
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent.parent / "frontend"
 
@@ -34,6 +46,8 @@ async def lifespan(app: FastAPI):
     """Create database tables on startup (dev convenience)."""
     logger.info("Creating database tables …")
     Base.metadata.create_all(bind=engine)
+    loaded_definitions = load_test_registry()
+    logger.info("Loaded %s passive test definitions.", len(loaded_definitions))
     logger.info("IDORadar started.")
     yield
     logger.info("IDORadar shutting down.")
@@ -71,11 +85,14 @@ app.include_router(vulnerabilities.report_router, prefix="/api")
 app.include_router(swagger_test.router, prefix="/api")
 app.include_router(phase1.router, prefix="/api")
 app.include_router(scans.router, prefix="/api")
+app.include_router(admin.router, prefix="/api")
 
 # ── Static files & landing page ────────────────────────────────────
 
 if FRONTEND_DIR.is_dir():
-    app.mount("/static", StaticFiles(directory=str(FRONTEND_DIR)), name="static")
+    app.mount(
+        "/static", StaticFiles(directory=str(FRONTEND_DIR)), name="static"
+    )
 
 
 @app.get("/", tags=["Health"])
